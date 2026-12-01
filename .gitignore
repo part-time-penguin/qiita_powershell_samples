@@ -12,3 +12,6 @@
 *.targets
 11_7zip/wallpapers/
 11_7zip/*.zip*
+*.pyc
+.gitconfig
+.git-credentials

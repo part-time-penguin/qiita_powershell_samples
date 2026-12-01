@@ -1,0 +1,3 @@
+mahjong
+fastapi
+uvicorn[standard]

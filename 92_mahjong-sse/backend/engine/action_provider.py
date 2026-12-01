@@ -1,0 +1,2 @@
+class GameAborted(Exception):
+    pass

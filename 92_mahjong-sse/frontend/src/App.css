@@ -1,0 +1,506 @@
+:root {
+  --log-panel-width: clamp(280px, 24vw, 420px);
+  --app-gutter: 24px;
+  --player-open-min-height: 1.75rem;
+  --player-kawa-min-height: 1.75rem;
+  --player-panel-min-height: calc(
+    0.95rem * 1.5 + 0.5rem + var(--player-open-min-height) + 0.35rem +
+      var(--player-kawa-min-height) + 0.35rem + 1.5rem
+  );
+}
+
+.app {
+  width: 100%;
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+
+.app.app-with-log {
+  padding-right: calc(var(--log-panel-width) + var(--app-gutter));
+}
+
+.game-area {
+  width: 100%;
+  min-width: 0;
+  max-width: 1680px;
+  margin: 0 auto;
+  padding: 1rem 2rem;
+  box-sizing: border-box;
+}
+
+.log-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--log-panel-width);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  background: #fff;
+  border-left: 1px solid #ccc;
+  padding: 1rem;
+  overflow: hidden;
+}
+
+@media (prefers-color-scheme: dark) {
+  .log-panel {
+    background: #1f1f1f;
+    border-left-color: #444;
+  }
+}
+
+.log-panel h3 {
+  margin: 0 0 0.5rem 0;
+  font-size: 1rem;
+}
+
+.log-list {
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+@media (max-width: 1100px) {
+  .app.app-with-log {
+    padding-right: 0;
+  }
+
+  .log-panel {
+    position: static;
+    width: auto;
+    height: auto;
+    max-height: 40vh;
+    border-left: none;
+    border-top: 1px solid #ccc;
+  }
+
+  .app.app-with-log {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 720px) {
+  .game-area {
+    padding: 0.75rem 1rem;
+  }
+}
+
+.log-line {
+  margin-bottom: 0.25rem;
+}
+
+.log-empty {
+  color: #888;
+}
+
+.log-status-footer {
+  flex-shrink: 0;
+  box-sizing: border-box;
+  min-height: 2.15rem;
+  margin-top: 0.5rem;
+  padding: 0.4rem 0.5rem;
+  display: flex;
+  align-items: center;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  border-radius: 4px;
+  border: 1px solid #ccc;
+  background: #f5f5f5;
+  color: #333;
+}
+
+.log-status-footer--idle {
+  border-color: #e0e0e0;
+  background: #fafafa;
+  color: transparent;
+}
+
+.log-status-footer--connecting,
+.log-status-footer--reconnecting {
+  border-color: #8ab4d4;
+  background: #eef6fc;
+  color: #1a4a6e;
+}
+
+.log-status-footer--disconnected {
+  border-color: #e0a0a0;
+  background: #fff0f0;
+  color: #8b0000;
+}
+
+.log-status-footer--busy {
+  border-color: #d4c48a;
+  background: #fff8e8;
+  color: #5a4a10;
+}
+
+@media (prefers-color-scheme: dark) {
+  .log-status-footer {
+    border-color: #555;
+    background: #2a2a2a;
+    color: #e0e0e0;
+  }
+
+  .log-status-footer--idle {
+    border-color: #444;
+    background: #252525;
+    color: transparent;
+  }
+
+  .log-status-footer--connecting,
+  .log-status-footer--reconnecting {
+    border-color: #4a6a8a;
+    background: #1e2a35;
+    color: #a8d4f0;
+  }
+
+  .log-status-footer--disconnected {
+    border-color: #8a4a4a;
+    background: #352020;
+    color: #ffb0b0;
+  }
+
+  .log-status-footer--busy {
+    border-color: #6a6040;
+    background: #353020;
+    color: #f0e0a0;
+  }
+}
+
+.table-info-left,
+.table-info-rest {
+  padding: 0.75rem;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  background: #fafafa;
+  font-size: 0.9rem;
+  box-sizing: border-box;
+}
+
+.table-info-left {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.table-info-left .tile {
+  margin: 0 1px;
+}
+
+.table-info-dora {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.15rem 0.35rem;
+}
+
+.table-info-rest {
+  white-space: nowrap;
+}
+
+.table-info-ryuukyoku {
+  padding: 0.5rem;
+  background: #f5f5f5;
+  border-radius: 4px;
+  font-size: 0.9rem;
+  box-sizing: border-box;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(240px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+  align-items: start;
+}
+
+.board-top {
+  grid-column: 1 / 3;
+  display: grid;
+  grid-template-columns: minmax(9rem, auto) minmax(0, 1fr) minmax(5rem, auto);
+  grid-template-areas:
+    "infoLeft toimen infoRest"
+    "ryuukyoku ryuukyoku ryuukyoku";
+  gap: 0.75rem 1rem;
+  align-items: stretch;
+}
+
+.table-info-left {
+  grid-area: infoLeft;
+}
+
+.board-top .board-slot-toimen {
+  grid-area: toimen;
+  min-height: var(--player-panel-min-height);
+}
+
+.board-top .other-player {
+  height: 100%;
+  margin-bottom: 0;
+}
+
+.table-info-rest {
+  grid-area: infoRest;
+}
+
+.table-info-ryuukyoku {
+  grid-area: ryuukyoku;
+}
+
+.board-slot {
+  min-height: var(--player-panel-min-height);
+}
+
+@media (max-width: 720px) {
+  .board-top {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "infoLeft"
+      "toimen"
+      "infoRest"
+      "ryuukyoku";
+  }
+
+  .table-info-rest {
+    text-align: left;
+  }
+}
+
+.board-slot-shimocha {
+  grid-column: 2;
+}
+
+.board-slot-kamicha {
+  grid-column: 1;
+}
+
+.me,
+.other-player {
+  padding: 0.75rem;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  margin-bottom: 0.75rem;
+  background: #fafafa;
+  min-height: var(--player-panel-min-height);
+  box-sizing: border-box;
+}
+
+.other-player.active {
+  border-color: #4a9;
+  background: #f0fff0;
+}
+
+.player-header {
+  margin-bottom: 0.5rem;
+  font-size: 0.95rem;
+}
+
+.player-header .position {
+  margin-right: 0.5rem;
+  color: #666;
+}
+
+.riichi {
+  color: #c00;
+  font-size: 0.85rem;
+  margin-left: 0.25rem;
+}
+
+.open-tiles,
+.hand,
+.kawa {
+  margin-top: 0.35rem;
+  font-size: 0.9rem;
+}
+
+.open-tiles {
+  min-height: var(--player-open-min-height);
+}
+
+.kawa {
+  min-height: var(--player-kawa-min-height);
+}
+
+.hand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.hand-tiles {
+  display: inline;
+}
+
+.hand .tsumo-gap {
+  display: inline-block;
+  width: 0.65rem;
+}
+
+.meld {
+  display: inline-flex;
+  gap: 2px;
+  margin-right: 0.5rem;
+}
+
+.tile {
+  display: inline-block;
+  font-family: "Segoe UI Symbol", "Segoe UI Emoji", system-ui, sans-serif;
+  font-size: 1.4rem;
+  line-height: 1.2;
+  border-radius: 4px;
+  padding: 0 1px;
+}
+
+.tile-highlight-riichi {
+  border: 1px solid #d33;
+  background: #ffe8e8;
+}
+
+.tile-highlight-called {
+  border: 1px solid #2f70d8;
+  background: #eaf2ff;
+}
+
+.action-prompt {
+  margin-top: 1rem;
+  padding: 1rem;
+  background: #fff8e0;
+  border: 1px solid #e0c000;
+  border-radius: 6px;
+}
+
+.action-prompt p {
+  margin: 0 0 0.5rem 0;
+  font-weight: bold;
+}
+
+.tile-choices,
+.pattern-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.tile-btn,
+.pattern-btn {
+  padding: 0.35rem 0.5rem;
+  font-size: 1.2rem;
+  cursor: pointer;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.tile-btn-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.tile-remaining {
+  display: block;
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: #555;
+  line-height: 1;
+}
+
+.pattern-btn .pattern-type-label {
+  display: block;
+  width: 100%;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #444;
+  margin-bottom: 0.2rem;
+  text-align: center;
+}
+
+.pattern-btn .pattern-note {
+  display: block;
+  width: 100%;
+  margin-top: 0.25rem;
+  font-size: 0.68rem;
+  color: #555;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.pattern-btn .pattern-note-tiles {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+}
+
+.pattern-btn .pattern-note-tile-stack {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+}
+
+.pattern-btn .pattern-note-tile {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.tile-btn:hover:not(:disabled),
+.pattern-btn:hover:not(:disabled) {
+  background: #e8f4ff;
+  border-color: #4a9;
+}
+
+.tile-btn:disabled,
+.pattern-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.yes-no {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.yes-no button {
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+}
+
+.error {
+  color: #c00;
+  margin-bottom: 0.5rem;
+}
+
+.status {
+  color: #080;
+  font-size: 0.85rem;
+  margin-bottom: 0.5rem;
+}
+
+.ranking {
+  text-align: left;
+  margin: 1rem 0;
+}
+
+.ranking li {
+  margin: 0.25rem 0;
+}
+
+@media (prefers-color-scheme: dark) {
+  .tile-highlight-riichi {
+    border-color: #ff7d7d;
+    background: #4a2626;
+  }
+
+  .tile-highlight-called {
+    border-color: #7da8ff;
+    background: #223149;
+  }
+}
